@@ -1,0 +1,54 @@
+name: reacttodoapp 
+
+trigger: none
+
+pool: sonarpool
+
+stages:
+ - stage: buildstage
+   jobs: 
+    - job: npm_install
+      steps:
+      - task: Npm@1
+        inputs:
+          command: 'install'
+          workingDir: '$(System.DefaultWorkingDirectory)'
+      - task: Npm@1
+        inputs:
+          command: 'custom'
+          workingDir: '$(System.DefaultWorkingDirectory)'
+          customCommand: 'run build'
+
+ - stage: sonarqubescanestage
+   jobs: 
+    - job: sonarqubescanjob
+      steps:
+      - task: SonarCloudPrepare@4
+        inputs:
+          SonarQube: 'Sonarsvc'
+          organization: 'nimakumariado'
+          scannerMode: 'cli'
+          configMode: 'manual'
+          cliProjectKey: 'nimakumariado_ReactTodoUIMonolith.git'
+          cliProjectName: 'ReactTodoUIMonolith.git'
+          cliSources: '$(System.DefaultWorkingDirectory)'
+
+      - task: SonarCloudAnalyze@4
+        inputs:
+          jdkversion: 'JAVA_HOME_21_X64'
+
+      - task: SonarCloudPublish@4
+        inputs:
+         pollingTimeoutSec: '1000'
+            
+
+ 
+
+
+
+      
+      
+       
+
+
+
